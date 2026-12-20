@@ -124,7 +124,7 @@ class Experiment:
                 y_train = y_scaler.fit_transform(y_train)
                 y_test = y_scaler.transform(y_test)
 
-            if modelname != 'extratreesregressor' and modelname != 'extratreesclassifier':
+            if evaluation != 'mpjpe' and modelname not in ('extratreesregressor', 'extratreesclassifier'):
                 X_val = X_test[0:int(0.5*len(X_test))]
                 X_test = X_test[int(0.5*len(X_test)):]
                 y_val = y_test[0:int(0.5*len(y_test))]
