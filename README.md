@@ -28,6 +28,7 @@ EITPose
             |- svr/          - Support vector regression
             |- mlp/          - Single-frame MLP
             |- mlp_temporal/ - MLP with 10-frame windows
+            |- cnn1d/        - Temporal 1D-CNN with 10-frame windows
             |- etc/          - ExtraTrees gesture classification
             |- experiment.py
             |- experiments_runner.py
@@ -76,6 +77,28 @@ Replace `within_session` with `cross_session` or `cross_user` for the other prot
 
 Outputs will be saved to EITPose/src/analysis/evaluation/experiment_results/
 
+
+### ML・1D-CNN共通環境（WSL 2・CUDA）
+
+全モデルでリポジトリ直下の `.venv` を共用する。WSLでは依存関係を `requirements-experiment.in` からインストールする。
+既に `.venv` がある場合は作成をスキップする。この環境で学習中の場合は、終了してから依存関係を更新する。
+[PyTorch公式のインストール手順](https://pytorch.org/get-started/locally/) で、ドライバーに対応するCUDA版を確認する。
+
+```bash
+nvidia-smi
+test -d .venv || uv venv --python 3.11 .venv
+source .venv/bin/activate
+uv pip install --torch-backend=auto -r requirements-experiment.in
+uv pip check
+python -c "import torch; print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA unavailable')"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python src/analysis/evaluation/cnn1d/experiment_mpjpe_within_session_cnn1d.py
+```
+
+他の評価ではファイル名の `within_session` を `cross_session` または `cross_user` に変更する。
+時系列MLPと同じく記録ごとに先頭を補完し、10フレーム×48チャンネルを時間方向に畳み込む。
+標準化後の座標でMSEを最小化し、逆変換後にMPJPE（mm）を計算する。
+既定はCUDA、30エポック、バッチサイズ256。CUDAが使えない場合は停止する。
+データ読み込み・前処理・評価はCPUを使う。上記のスレッド指定はCPUの数値計算ライブラリ向けで、プロセス全体の使用率を保証しない。
 
 ## 前処理の方針（手の姿勢推定・回帰）
 

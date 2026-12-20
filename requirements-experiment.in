@@ -2,7 +2,7 @@ numpy
 pandas<3
 scipy
 scikit-learn
-torch
+torch>=2.0
 matplotlib
 seaborn
 jupyter
