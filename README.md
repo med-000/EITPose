@@ -66,6 +66,26 @@ python experiment_mpjpe_within_session.py
 Outputs will be saved to EITPose/src/analysis/evaluation/experiment_results/
 
 
+## 前処理の方針（手の姿勢推定・回帰）
+
+今回のモデル比較では、全6条件でデータ品質の確認と移動平均の除去（Rolling Demean）を共通に行う。ETRは論文の設定を維持し、他のモデルには下表のとおり標準化を導入する予定。
+
+| 処理 | ETR | Ridge | SVR | MLP | 時系列MLP | 1D-CNN |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| 欠損値・外れ値の確認 | ○ | ○ | ○ | ○ | ○ | ○ |
+| Rolling Demean | ○ | ○ | ○ | ○ | ○ | ○ |
+| 入力の標準化（StandardScaler） | × | ○ | ○ | ○ | ○ | ○ |
+| 出力の標準化（StandardScaler） | × | × | ○ | ○ | ○ | ○ |
+
+### 処理の順序
+
+1. **データ品質を確認する。** 共通データセットについて、学習前に一度、欠損値・無限大・突発的なスパイクを調べる。外れ値は自動削除せず、手の動きによる変化か計測異常かを確認してから扱いを決める。
+2. **記録ごとに移動平均を引く。** EIT信号の48チャンネルそれぞれで、現在までの直近40秒相当の平均を引き、緩やかな信号のずれを抑える。記録の冒頭では、その時点までのサンプルだけを使う。[既存の前処理](src/analysis/preprocessing/data_loader.py) と記録別の窓幅を流用する。
+3. **データを分割してから標準化する。** 各分割の学習データだけで入力用・出力用の平均と標準偏差を求める。検証・テストデータには同じ値を使う。既存コードの `x_scale` と `y_scale` は `MinMaxScaler` を使うため、`StandardScaler` は別途実装する。
+4. **モデルに合わせて入力を整形し、学習・評価する。** 出力を標準化した場合は、予測値と正解値を元の座標スケールに戻してからMPJPE（mm）を計算する。
+
+ローパスフィルタ（LPF）、一階差分、主成分分析（PCA）は今回の比較では保留とする。
+
 ## Available Datasets
 - EITPose/src/data/processed_pose_data: EIT/hand pose within sessions, across sessions, across users
 - EITPose/src/data/processed_longitudinal_data: EIT/hand pose within sessions across a long period of time
