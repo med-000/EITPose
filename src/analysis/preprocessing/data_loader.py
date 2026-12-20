@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import logging
 
 import numpy as np
 import pandas as pd
@@ -23,11 +24,26 @@ class DataLoader:
         # print("Loaded Participant: ")
         # print(self.stats)
     
+        self.quality_reports = {}
         self.individual_scaler = preprocessing.MinMaxScaler()
 
     def get_dataframe(self):
         return self.dataframe
     
+    def check_quality(self, data):
+        """Count nonfinite values and potential outliers per raw channel."""
+        data = np.asarray(data).reshape(len(data), -1)
+        finite = np.isfinite(data)
+        values = pd.DataFrame(np.where(finite, data, np.nan))
+        q1, q3 = values.quantile([0.25, 0.75]).to_numpy()
+        margin = 1.5 * (q3 - q1)
+        outliers = finite & ((data < q1 - margin) | (data > q3 + margin))
+        return pd.DataFrame({
+            'nan': np.isnan(data).sum(axis=0),
+            'inf': np.isinf(data).sum(axis=0),
+            'outliers': outliers.sum(axis=0),
+        })
+
     def individual_scale(self, data):
         return self.individual_scaler.fit_transform(data)
 
@@ -129,6 +145,10 @@ class DataLoader:
         for col_name, data_alterations in cols.items():
             if col_name != 'sample_weights':
                 numpy_arr_temp = np.stack(self.dataframe[col_name])
+                if data_alterations.get('check_quality') and col_name not in self.quality_reports:
+                    report = self.check_quality(numpy_arr_temp)
+                    self.quality_reports[col_name] = report
+                    logging.info("Quality %s %s: %s", self.participant, col_name, report.sum().to_dict())
             else:
                 numpy_arr_temp = np.ones(len(self.dataframe))
 

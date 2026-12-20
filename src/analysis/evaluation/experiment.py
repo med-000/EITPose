@@ -16,6 +16,16 @@ from src.analysis.preprocessing.helper_functions import scale_window_reshape
 
 
 
+def make_scaler(mode, key):
+    if mode is False:
+        return None
+    if mode == 'standard':
+        return preprocessing.StandardScaler()
+    if mode == 'minmax':
+        return preprocessing.MinMaxScaler()
+    raise ValueError(f"{key} must be False, 'standard' or 'minmax', got {mode!r}")
+
+
 class Experiment:
     def __init__(self, participant_dls, experiment_params, evaluation, rounds='all', print_fcn=None, output_folder=None):
         self.participant_dls = participant_dls
@@ -104,14 +114,13 @@ class Experiment:
  
             # print(X_train.shape, y_train.shape, X_test.shape, y_test.shape)
             
-            if self.experiment_params['x_scale']:
-                X_scaler = preprocessing.MinMaxScaler()
-                X_train, y_train, X_test, y_test, X_scaler = scale_window_reshape(X_train, y_train, X_test, y_test, X_scaler, window_size, stride, shape)
-            else:
-                X_train, y_train, X_test, y_test, X_scaler = scale_window_reshape(X_train, y_train, X_test, y_test, None, window_size, stride, shape)
+            X_scaler = make_scaler(self.experiment_params['x_scale'], 'x_scale')
+            y_scaler = make_scaler(self.experiment_params['y_scale'], 'y_scale')
+            X_train, y_train, X_test, y_test, X_scaler = scale_window_reshape(
+                X_train, y_train, X_test, y_test, X_scaler, window_size, stride, shape
+            )
 
-            if self.experiment_params['y_scale']:
-                y_scaler = preprocessing.MinMaxScaler()
+            if y_scaler is not None:
                 y_train = y_scaler.fit_transform(y_train)
                 y_test = y_scaler.transform(y_test)
 
@@ -271,7 +280,8 @@ class Experiment:
 
             for trainname, testname, y_scaler in y_scaler_list:
                 y_scale_dir = str(filename / ('yscaler_' + trainname + "_" + testname + "_" + save_time + '.pkl'))
-                pickle.dump(X_scaler ,open(y_scale_dir,'wb'))
+                with open(y_scale_dir, 'wb') as file:
+                    pickle.dump(y_scaler, file)
                 self.print_fcn("Saved y_scaler: ", y_scale_dir)
             
         
