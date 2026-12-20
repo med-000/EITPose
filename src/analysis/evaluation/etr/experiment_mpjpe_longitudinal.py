@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 
-path_to_root = Path('../../../') # path to top level PulsePose
+path_to_root = Path(__file__).resolve().parents[4]
 path_to_experiment_results = path_to_root / 'src' / 'analysis' / 'evaluation' / 'experiment_results'
 sys.path.append(str(path_to_root))
 

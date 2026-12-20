@@ -23,12 +23,14 @@ EITPose
 |- src
     |- analysis
         |- evaluation
-            |- experiment_mpjpe_within_session.py: MPJPE within session
-            |- experiment_mpjpe_cross_session.py: MPJPE cross session
-            |- experiment_mpjpe_cross_user.py: MPJPE cross user
-            |- experiment_mpjpe_longitudinal.py: MPJPE within session during longitudinal study
-            |- experiment_cls_within_session.py: Gesture classification within session
-            |- experiment_cls_cross_user.py: Gesture Classification cross user
+            |- etr/          - ExtraTrees regression (original and standardized)
+            |- ridge/        - Ridge regression
+            |- svr/          - Support vector regression
+            |- mlp/          - Single-frame MLP
+            |- mlp_temporal/ - MLP with 10-frame windows
+            |- etc/          - ExtraTrees gesture classification
+            |- experiment.py
+            |- experiments_runner.py
             |- experiment_results: folder containing output of experiments
         |- models - models used during evaluation
         |- preprocessing - helper files
@@ -61,8 +63,17 @@ cd ./EITPose/src/analysis/evaluation
 ```
 Run one of the evaluations. For example to evaluate the Mean Per Joint Positional Error (MPJPE) within session:
 ```bash
-python experiment_mpjpe_within_session.py
+python etr/experiment_mpjpe_within_session.py
 ```
+Other within-session runs (choose one):
+```bash
+python ridge/experiment_mpjpe_within_session_ridge.py
+python svr/experiment_mpjpe_within_session_svr.py
+python mlp/experiment_mpjpe_within_session_mlp.py
+python mlp_temporal/experiment_mpjpe_within_session_mlp_temporal.py
+```
+Replace `within_session` with `cross_session` or `cross_user` for the other protocols.
+
 Outputs will be saved to EITPose/src/analysis/evaluation/experiment_results/
 
 

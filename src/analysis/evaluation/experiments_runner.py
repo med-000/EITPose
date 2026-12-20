@@ -5,7 +5,7 @@ import logging
 
 import numpy as np
 
-path_to_root = Path('../../../') # path to top level PulsePose
+path_to_root = Path(__file__).resolve().parents[3]
 path_to_experiment_results = path_to_root / 'src' / 'analysis' / 'evaluation' / 'experiment_results'
 sys.path.append(str(path_to_root))
 

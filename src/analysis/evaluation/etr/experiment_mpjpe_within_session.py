@@ -1,13 +1,13 @@
 from pathlib import Path
 import sys
 
-path_to_root = Path('../../../') # path to top level PulsePose
+path_to_root = Path(__file__).resolve().parents[4]
 path_to_experiment_results = path_to_root / 'src' / 'analysis' / 'evaluation' / 'experiment_results'
 sys.path.append(str(path_to_root))
 
 from src.analysis.evaluation.experiments_runner import ETRExperimentRunner
 
-from src.analysis.models.ETC import ETC
+from src.analysis.models.ETR import ETR
 
 from src.analysis.preprocessing.evaluation_helper import PipelineEvaluations
 
@@ -50,18 +50,18 @@ experiment_params_list = [
                 },
             },
             'y_cols': {
-                'gesture_label': {
-                    'exclude_values_no_drop': []
+                'mphands_scaled': {
+
                 },
             },
 
-            'model': ETC,
-            'modelname': ETC.MODELNAME,
+            'model': ETR,
+            'modelname': ETR.MODELNAME,
             'model_params': {
             },
 
-            'evaluator': PipelineEvaluations.evaluate_gesture_classificaiton,
-            'evaluator_type': 'classifier',
+            'evaluator': PipelineEvaluations.evaluate_mpjpe,
+            'evaluator_type': 'mpjpe',
             'window': 1,
             'window_stride': 1,
             'data_shape': '1d',
@@ -99,5 +99,5 @@ experiment_params_list = [
 ]
 
 
-testrunner = ETRExperimentRunner(experiment_params_list, 'experiment_cls_within_session', path_to_data=path_to_root / 'src' / 'data' / 'processed_gesture_data')
+testrunner = ETRExperimentRunner(experiment_params_list, 'experiment_mpjpe_within_session', path_to_data=path_to_root / 'src' / 'data' / 'processed_pose_data')
 testrunner.run()

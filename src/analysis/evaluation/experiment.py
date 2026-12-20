@@ -6,13 +6,13 @@ from datetime import datetime
 import numpy as np
 from sklearn import preprocessing
 
-path_to_root = Path('../../../') # path to top level PulsePose
+path_to_root = Path(__file__).resolve().parents[3]
 path_to_models = path_to_root / 'src' / 'analysis' / 'models'
 path_to_y_pred = path_to_root / 'src' / 'analysis' / 'y_pred'
 sys.path.append(str(path_to_root))
 
 from src.analysis.preprocessing.data_splitter_v2 import DataSplitter
-from src.analysis.preprocessing.helper_functions import scale_window_reshape
+from src.analysis.preprocessing.helper_functions import recording_windows, scale_window_reshape
 
 
 
@@ -116,9 +116,26 @@ class Experiment:
             
             X_scaler = make_scaler(self.experiment_params['x_scale'], 'x_scale')
             y_scaler = make_scaler(self.experiment_params['y_scale'], 'y_scale')
-            X_train, y_train, X_test, y_test, X_scaler = scale_window_reshape(
-                X_train, y_train, X_test, y_test, X_scaler, window_size, stride, shape
-            )
+            if self.experiment_params.get('pad_recording_start', False):
+                if stride != 1 or shape != '1d' or evaluation != 'mpjpe':
+                    raise ValueError("Padded MPJPE windows require stride 1 and shape '1d'")
+                lengths = {
+                    dl.participant: len(dl.dataframe)
+                    for user in self.participant_dls for session in user for dl in session
+                }
+                if X_scaler is not None:
+                    X_train = X_scaler.fit_transform(X_train)
+                    X_test = X_scaler.transform(X_test)
+                X_train = recording_windows(
+                    X_train, train_participants, lengths, nan_rows_train, window_size
+                )
+                X_test = recording_windows(
+                    X_test, test_participants, lengths, nan_rows_test, window_size
+                )
+            else:
+                X_train, y_train, X_test, y_test, X_scaler = scale_window_reshape(
+                    X_train, y_train, X_test, y_test, X_scaler, window_size, stride, shape
+                )
 
             if y_scaler is not None:
                 y_train = y_scaler.fit_transform(y_train)

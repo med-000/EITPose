@@ -1,29 +1,27 @@
 from pathlib import Path
 import sys
 
-path_to_root = Path('../../../') # path to top level PulsePose
+path_to_root = Path(__file__).resolve().parents[4]
 path_to_experiment_results = path_to_root / 'src' / 'analysis' / 'evaluation' / 'experiment_results'
 sys.path.append(str(path_to_root))
 
 from src.analysis.evaluation.experiments_runner import ETRExperimentRunner
 
-from src.analysis.models.ETR import ETR
+from src.analysis.models.ETC import ETC
 
 from src.analysis.preprocessing.evaluation_helper import PipelineEvaluations
 
 
 experiment_params_list = [
     # Experiment 0
-    {
+    {            
         'experiment_params': {
-            # x_scale and y_scale: False, 'minmax' or 'standard'
-            'x_scale': 'standard',
-            'y_scale': 'standard',
+            'x_scale': False,
+            'y_scale': False,
             'save_model': False,
             'save_y_pred': False,
             'x_cols': {
                 'eit_data': {
-                    'check_quality': True,
                     'demean': False,
                     'individual_scale': False,
                     # 'rolling_demean_no_drop': 400
@@ -52,18 +50,18 @@ experiment_params_list = [
                 },
             },
             'y_cols': {
-                'mphands_scaled': {
-
+                'gesture_label': {
+                    'exclude_values_no_drop': []
                 },
             },
 
-            'model': ETR,
-            'modelname': ETR.MODELNAME,
+            'model': ETC,
+            'modelname': ETC.MODELNAME,
             'model_params': {
             },
 
-            'evaluator': PipelineEvaluations.evaluate_mpjpe,
-            'evaluator_type': 'mpjpe',
+            'evaluator': PipelineEvaluations.evaluate_gesture_classificaiton,
+            'evaluator_type': 'classifier',
             'window': 1,
             'window_stride': 1,
             'data_shape': '1d',
@@ -72,26 +70,26 @@ experiment_params_list = [
 
         'participants': [ # inner most defines within session, then same user
 
-            [['U1-S1-T1', 'U1-S1-T2'], ['U1-S2-T1']],
-            [['U2-S1-T1', 'U2-S1-T2'], ['U2-S2-T1']],
-            [['U3-S1-T1', 'U3-S1-T2'], ['U3-S2-T1']],
-            [['U4-S1-T1', 'U4-S1-T2'], ['U4-S2-T1']],
-            [['U5-S1-T1', 'U5-S1-T2'], ['U5-S2-T1']],
-            [['U6-S1-T1', 'U6-S1-T2'], ['U6-S2-T1']],
-            [['U7-S1-T1', 'U7-S1-T2'], ['U7-S2-T1']],
-            [['U8-S1-T1', 'U8-S1-T2'], ['U8-S2-T1']],
-            [['U9-S1-T1', 'U9-S1-T2'], ['U9-S2-T1']],
-            [['U10-S1-T1', 'U10-S1-T2'], ['U10-S2-T1']],
+            [['U1-S1-T1', 'U1-S1-T2'], ['U1-S2-T1']], 
+            [['U2-S1-T1', 'U2-S1-T2'], ['U2-S2-T1']], 
+            [['U3-S1-T1', 'U3-S1-T2'], ['U3-S2-T1']], 
+            [['U4-S1-T1', 'U4-S1-T2'], ['U4-S2-T1']], 
+            [['U5-S1-T1', 'U5-S1-T2'], ['U5-S2-T1']], 
+            [['U6-S1-T1', 'U6-S1-T2'], ['U6-S2-T1']], 
+            [['U7-S1-T1', 'U7-S1-T2'], ['U7-S2-T1']], 
+            [['U8-S1-T1', 'U8-S1-T2'], ['U8-S2-T1']], 
+            [['U9-S1-T1', 'U9-S1-T2'], ['U9-S2-T1']], 
+            [['U10-S1-T1', 'U10-S1-T2'], ['U10-S2-T1']], 
 
-            [['U11-S1-T1', 'U11-S1-T2']],
-            [['U12-S1-T1', 'U12-S1-T2']],
-            [['U13-S1-T1', 'U13-S1-T2']],
-            [['U14-S1-T1', 'U14-S1-T2']],
-            [['U15-S1-T1', 'U15-S1-T2']],
-            [['U16-S1-T1', 'U16-S1-T2']],
-            [['U17-S1-T1', 'U17-S1-T2']],
-            [['U18-S1-T1', 'U18-S1-T2']],
-            [['U19-S1-T1', 'U19-S1-T2']],
+            [['U11-S1-T1', 'U11-S1-T2']], 
+            [['U12-S1-T1', 'U12-S1-T2']], 
+            [['U13-S1-T1', 'U13-S1-T2']], 
+            [['U14-S1-T1', 'U14-S1-T2']], 
+            [['U15-S1-T1', 'U15-S1-T2']], 
+            [['U16-S1-T1', 'U16-S1-T2']], 
+            [['U17-S1-T1', 'U17-S1-T2']], 
+            [['U18-S1-T1', 'U18-S1-T2']], 
+            [['U19-S1-T1', 'U19-S1-T2']], 
 
         ],
         'evaluations': {
@@ -100,10 +98,6 @@ experiment_params_list = [
     },
 ]
 
-if __name__ == '__main__':
-    testrunner = ETRExperimentRunner(
-        experiment_params_list,
-        Path(__file__).stem,
-        path_to_data=path_to_root / 'src' / 'data' / 'processed_pose_data',
-    )
-    testrunner.run()
+
+testrunner = ETRExperimentRunner(experiment_params_list, 'experiment_cls_cross_user', path_to_data=path_to_root / 'src' / 'data' / 'processed_gesture_data')
+testrunner.run()

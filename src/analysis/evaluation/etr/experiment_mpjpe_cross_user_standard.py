@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 
-path_to_root = Path('../../../') # path to top level PulsePose
+path_to_root = Path(__file__).resolve().parents[4]
 path_to_experiment_results = path_to_root / 'src' / 'analysis' / 'evaluation' / 'experiment_results'
 sys.path.append(str(path_to_root))
 
@@ -28,16 +28,16 @@ experiment_params_list = [
                     'individual_scale': False,
                     # 'rolling_demean_no_drop': 400
                     'rolling_demean_no_drop': {
-                        'U1-S1-T1': 400, 'U1-S1-T2': 400,
-                        'U2-S1-T1': 400, 'U2-S1-T2': 400,
-                        'U3-S1-T1': 400, 'U3-S1-T2': 400,
-                        'U4-S1-T1': 400, 'U4-S1-T2': 400,
-                        'U5-S1-T1': 400, 'U5-S1-T2': 400,
-                        'U6-S1-T1': 400, 'U6-S1-T2': 400,
-                        'U7-S1-T1': 400, 'U7-S1-T2': 400,
-                        'U8-S1-T1': 400, 'U8-S1-T2': 400,
-                        'U9-S1-T1': 400, 'U9-S1-T2': 400,
-                        'U10-S1-T1': 400, 'U10-S1-T2': 400,
+                        'U1-S1-T1': 400, 'U1-S1-T2': 400, 'U1-S2-T1': 400,
+                        'U2-S1-T1': 400, 'U2-S1-T2': 400, 'U2-S2-T1': 400,
+                        'U3-S1-T1': 400, 'U3-S1-T2': 400, 'U3-S2-T1': 400,
+                        'U4-S1-T1': 400, 'U4-S1-T2': 400, 'U4-S2-T1': 400,
+                        'U5-S1-T1': 400, 'U5-S1-T2': 400, 'U5-S2-T1': 400,
+                        'U6-S1-T1': 400, 'U6-S1-T2': 400, 'U6-S2-T1': 400,
+                        'U7-S1-T1': 400, 'U7-S1-T2': 400, 'U7-S2-T1': 400,
+                        'U8-S1-T1': 400, 'U8-S1-T2': 400, 'U8-S2-T1': 400,
+                        'U9-S1-T1': 400, 'U9-S1-T2': 400, 'U9-S2-T1': 400,
+                        'U10-S1-T1': 400, 'U10-S1-T2': 400, 'U10-S2-T1': 400,
 
                         'U11-S1-T1': 240, 'U11-S1-T2': 240,
                         'U12-S1-T1': 200, 'U12-S1-T2': 200,
@@ -72,16 +72,16 @@ experiment_params_list = [
 
         'participants': [ # inner most defines within session, then same user
 
-            [['U1-S1-T1', 'U1-S1-T2']],
-            [['U2-S1-T1', 'U2-S1-T2']],
-            [['U3-S1-T1', 'U3-S1-T2']],
-            [['U4-S1-T1', 'U4-S1-T2']],
-            [['U5-S1-T1', 'U5-S1-T2']],
-            [['U6-S1-T1', 'U6-S1-T2']],
-            [['U7-S1-T1', 'U7-S1-T2']],
-            [['U8-S1-T1', 'U8-S1-T2']],
-            [['U9-S1-T1', 'U9-S1-T2']],
-            [['U10-S1-T1', 'U10-S1-T2']],
+            [['U1-S1-T1', 'U1-S1-T2'], ['U1-S2-T1']],
+            [['U2-S1-T1', 'U2-S1-T2'], ['U2-S2-T1']],
+            [['U3-S1-T1', 'U3-S1-T2'], ['U3-S2-T1']],
+            [['U4-S1-T1', 'U4-S1-T2'], ['U4-S2-T1']],
+            [['U5-S1-T1', 'U5-S1-T2'], ['U5-S2-T1']],
+            [['U6-S1-T1', 'U6-S1-T2'], ['U6-S2-T1']],
+            [['U7-S1-T1', 'U7-S1-T2'], ['U7-S2-T1']],
+            [['U8-S1-T1', 'U8-S1-T2'], ['U8-S2-T1']],
+            [['U9-S1-T1', 'U9-S1-T2'], ['U9-S2-T1']],
+            [['U10-S1-T1', 'U10-S1-T2'], ['U10-S2-T1']],
 
             [['U11-S1-T1', 'U11-S1-T2']],
             [['U12-S1-T1', 'U12-S1-T2']],
@@ -95,7 +95,7 @@ experiment_params_list = [
 
         ],
         'evaluations': {
-            'withinsession': 'all',
+            'crossuser': 'all',
         },
     },
 ]
