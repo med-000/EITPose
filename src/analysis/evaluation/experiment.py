@@ -4,7 +4,6 @@ import pickle
 from datetime import datetime
 
 import numpy as np
-from sklearn import preprocessing
 
 path_to_root = Path(__file__).resolve().parents[3]
 path_to_models = path_to_root / 'src' / 'analysis' / 'models'
@@ -13,17 +12,7 @@ sys.path.append(str(path_to_root))
 
 from src.analysis.preprocessing.data_splitter_v2 import DataSplitter
 from src.analysis.preprocessing.helper_functions import recording_windows, scale_window_reshape
-
-
-
-def make_scaler(mode, key):
-    if mode is False:
-        return None
-    if mode == 'standard':
-        return preprocessing.StandardScaler()
-    if mode == 'minmax':
-        return preprocessing.MinMaxScaler()
-    raise ValueError(f"{key} must be False, 'standard' or 'minmax', got {mode!r}")
+from src.analysis.preprocessing.scaling import inverse_prediction, make_scaler
 
 
 class Experiment:
@@ -173,7 +162,7 @@ class Experiment:
                     del model
 
                     if self.experiment_params['y_scale']:
-                        y_pred = y_scaler.inverse_transform(y_pred)
+                        y_pred = inverse_prediction(y_scaler, y_pred)
                         y_test = y_scaler.inverse_transform(y_test)
                         y_scaler_list.append([''.join(train_participants), ''.join(test_participants), y_scaler])
 
@@ -203,7 +192,7 @@ class Experiment:
                     del model
 
                     if self.experiment_params['y_scale']:
-                        y_pred = y_scaler.inverse_transform(y_pred)
+                        y_pred = inverse_prediction(y_scaler, y_pred)
                         y_test = y_scaler.inverse_transform(y_test)
                         y_scaler_list.append([''.join(train_participants), ''.join(test_participants), y_scaler])
 
