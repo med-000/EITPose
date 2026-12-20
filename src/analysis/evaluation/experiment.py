@@ -137,12 +137,14 @@ class Experiment:
                     model = self.model()
                     model.set_params(self.experiment_params['model_params'])
                     model = model.train(X_train, y_train, X_val, y_val)
-                    model_list.append([''.join(train_participants), ''.join(test_participants), model])
+                    if self.experiment_params['save_model']:
+                        model_list.append([''.join(train_participants), ''.join(test_participants), model])
                     
                     if self.experiment_params['x_scale']:
                         X_scaler_list.append([''.join(train_participants), ''.join(test_participants), X_scaler])
                     
                     y_pred = model.predict(X_test)
+                    del model
 
                     if self.experiment_params['y_scale']:
                         y_pred = y_scaler.inverse_transform(y_pred)
@@ -165,12 +167,14 @@ class Experiment:
                     model = self.model()
                     model.set_params(self.experiment_params['model_params'])
                     model = model.train(X_train, y_train, X_val, y_val)
-                    model_list.append([''.join(train_participants), ''.join(test_participants), model])
+                    if self.experiment_params['save_model']:
+                        model_list.append([''.join(train_participants), ''.join(test_participants), model])
                     
                     if self.experiment_params['x_scale']:
                         X_scaler_list.append([''.join(train_participants), ''.join(test_participants), X_scaler])
                     
                     y_pred = model.predict(X_test)
+                    del model
 
                     if self.experiment_params['y_scale']:
                         y_pred = y_scaler.inverse_transform(y_pred)
@@ -211,12 +215,14 @@ class Experiment:
                 model = self.model()
                 model.set_params(self.experiment_params['model_params'])
                 model = model.train(X_train, y_train, X_val, y_val)
-                model_list.append([''.join(train_participants), ''.join(test_participants), model])
+                if self.experiment_params['save_model']:
+                    model_list.append([''.join(train_participants), ''.join(test_participants), model])
                 
                 if self.experiment_params['x_scale']:
                     X_scaler_list.append([''.join(train_participants), ''.join(test_participants), X_scaler])
                 
                 y_pred = model.predict(X_test)
+                del model
 
                 # if self.experiment_params['y_scale']:
                 #     y_pred = y_scaler.inverse_transform(y_pred)
